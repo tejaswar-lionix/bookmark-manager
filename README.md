@@ -15,6 +15,7 @@ python3 -c "from bookmarks import remove_by_tag; print(remove_by_tag([{'title': 
 ## Features
 
 - Validated bookmarks with normalized tags
+- Update fields with update_bookmark(bookmarks, index, title=None, url=None, tags=None)
 - Search across titles, URLs, and tags
 - List unique tags with all_tags(bookmarks)
 - Remove bookmarks by tag with remove_by_tag(bookmarks, tag)

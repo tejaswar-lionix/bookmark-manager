@@ -33,6 +33,32 @@ def add_bookmark(bookmarks, title, url, tags=None):
     return bookmarks
 
 
+def update_bookmark(bookmarks, index, title=None, url=None, tags=None):
+    """Update a bookmark's provided fields, validating title, URL, and tags."""
+    bookmark = bookmarks[index]
+    clean_title = None
+    if title is not None:
+        if not title.strip():
+            raise ValueError("title must not be empty")
+        clean_title = title.strip()
+    if url is not None and not url.startswith(("http://", "https://")):
+        raise ValueError("url must start with http:// or https://")
+    clean_tags = None
+    if tags is not None:
+        clean_tags = []
+        for tag in tags:
+            tag = tag.strip().lower()
+            if tag and tag not in clean_tags:
+                clean_tags.append(tag)
+    if clean_title is not None:
+        bookmark["title"] = clean_title
+    if url is not None:
+        bookmark["url"] = url
+    if tags is not None:
+        bookmark["tags"] = clean_tags
+    return bookmarks
+
+
 def dedupe(bookmarks):
     result = []
     positions = {}
