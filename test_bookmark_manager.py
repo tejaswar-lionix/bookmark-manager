@@ -76,6 +76,63 @@ class BookmarkTests(unittest.TestCase):
         self.assertEqual(self.bookmarks, original)
 
 
+class UpdateBookmarkTests(unittest.TestCase):
+    def setUp(self):
+        self.bookmarks = add_bookmark(
+            [],
+            "Python docs",
+            "https://docs.python.org",
+            ["python", "docs"],
+        )
+
+    def test_update_title_only(self):
+        from bookmarks import update_bookmark
+
+        result = update_bookmark(self.bookmarks, 0, title="  Python reference  ")
+        self.assertIs(result, self.bookmarks)
+        self.assertEqual(result[0]["title"], "Python reference")
+        self.assertEqual(result[0]["url"], "https://docs.python.org")
+        self.assertEqual(result[0]["tags"], ["python", "docs"])
+
+    def test_update_url_only(self):
+        from bookmarks import update_bookmark
+
+        update_bookmark(self.bookmarks, 0, url="https://python.org")
+        self.assertEqual(self.bookmarks[0]["title"], "Python docs")
+        self.assertEqual(self.bookmarks[0]["url"], "https://python.org")
+        self.assertEqual(self.bookmarks[0]["tags"], ["python", "docs"])
+
+    def test_update_tags_normalizes_and_dedupes(self):
+        from bookmarks import update_bookmark
+
+        update_bookmark(self.bookmarks, 0, tags=[" Docs ", "NEW", "docs", " "])
+        self.assertEqual(self.bookmarks[0]["tags"], ["docs", "new"])
+
+    def test_empty_tags_clears_tags(self):
+        from bookmarks import update_bookmark
+
+        update_bookmark(self.bookmarks, 0, tags=[])
+        self.assertEqual(self.bookmarks[0]["tags"], [])
+
+    def test_empty_title_raises(self):
+        from bookmarks import update_bookmark
+
+        with self.assertRaises(ValueError):
+            update_bookmark(self.bookmarks, 0, title="   ")
+
+    def test_invalid_url_raises(self):
+        from bookmarks import update_bookmark
+
+        with self.assertRaises(ValueError):
+            update_bookmark(self.bookmarks, 0, url="example.com")
+
+    def test_out_of_range_index_raises(self):
+        from bookmarks import update_bookmark
+
+        with self.assertRaises(IndexError):
+            update_bookmark(self.bookmarks, 5, title="Missing")
+
+
 class DedupeTests(unittest.TestCase):
     def test_merges_duplicate_urls_and_tags(self):
         bookmarks = [
